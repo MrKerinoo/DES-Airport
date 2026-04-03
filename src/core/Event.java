@@ -17,7 +17,7 @@ public abstract class Event implements Comparable<Event> {
         return this.time;
     }
 
-    protected abstract void execute();
+    protected abstract void execute() throws InterruptedException;
 
     @Override
     public int compareTo(Event other) {

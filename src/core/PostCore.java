@@ -1,8 +1,8 @@
 package core;
 
-import core.Statistics.DiscreteStatistics;
-import core.Statistics.TimeStatistics;
-import core.event.CustomerArrivalEvent;
+import core.statistics.DiscreteStatistics;
+import core.statistics.TimeStatistics;
+import core.events.post.CustomerArrivalEvent;
 import data.Customer;
 import generator.ExponentialGenerator;
 import generator.TriangularGenerator;
@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Random;
 
 public class PostCore extends EventCore {
+
+    private static final double SLEEP_INTERVAL = 0.300;
 
     protected List<Customer> customerQue;
     protected boolean isAvailable;
@@ -31,7 +33,7 @@ public class PostCore extends EventCore {
     }
 
     public PostCore(Random rand, double maxTime) {
-        super(maxTime);
+        super(maxTime, SLEEP_INTERVAL);
         this.customerQue = new ArrayList<>();
 
         this.exponentialGenerator = new ExponentialGenerator(rand, 120);
@@ -119,7 +121,7 @@ public class PostCore extends EventCore {
         System.out.println("========================================\n");
     }
 
-    private void printSingleStat(String label, core.Statistics.Statistics stat) {
+    private void printSingleStat(String label, core.statistics.Statistics stat) {
         java.util.List<Double> ci = stat.getConfidenceInterval95();
         System.out.println(label + ":");
         System.out.printf("  Priemer:  %10.4f%n", stat.getMean());

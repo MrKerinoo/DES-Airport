@@ -1,4 +1,4 @@
-package core.Statistics;
+package core.statistics;
 
 public class DiscreteStatistics extends Statistics {
 

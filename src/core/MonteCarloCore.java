@@ -1,7 +1,7 @@
 package core;
 
 public abstract class MonteCarloCore {
-    protected boolean run;
+    protected boolean isRunning;
     protected int totalReplications;
     protected int currentReplication;
 
@@ -9,20 +9,24 @@ public abstract class MonteCarloCore {
     protected abstract void afterSimulation();
     protected abstract void beforeReplication();
     protected abstract void afterReplication();
-    protected abstract void doReplication();
+    protected abstract void doReplication() throws InterruptedException;
 
-    public void setRun(boolean run) {
-        this.run = run;
+    public void setIsRunning(boolean isRunning) {
+        this.isRunning = isRunning;
     }
 
-    public void runSimulation(int replicationsCount) {
+    public boolean getIsRunning() {
+        return this.isRunning;
+    }
+
+    public void runSimulation(int replicationsCount) throws InterruptedException {
         this.currentReplication = 1;
         this.totalReplications = replicationsCount;
-        this.run = true;
+        this.isRunning = true;
 
         this.beforeSimulation();
 
-        while (this.currentReplication <= replicationsCount && this.run) {
+        while (this.currentReplication <= replicationsCount && this.isRunning) {
             this.beforeReplication();
 
             this.doReplication();
@@ -31,6 +35,8 @@ public abstract class MonteCarloCore {
 
             this.currentReplication++;
         }
+
+        this.isRunning = false;
 
         this.afterSimulation();
     }

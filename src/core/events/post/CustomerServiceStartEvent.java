@@ -1,6 +1,5 @@
-package core.event;
+package core.events.post;
 
-import core.Event;
 import core.EventCore;
 import core.PostCore;
 

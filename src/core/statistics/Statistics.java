@@ -1,4 +1,4 @@
-package core.Statistics;
+package core.statistics;
 
 import java.util.ArrayList;
 import java.util.Arrays;

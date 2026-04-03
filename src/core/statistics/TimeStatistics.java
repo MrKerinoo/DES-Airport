@@ -1,4 +1,4 @@
-package core.Statistics;
+package core.statistics;
 
 import core.EventCore;
 
@@ -44,5 +44,12 @@ public class TimeStatistics extends Statistics {
 
         double variance = (totalSumPow / currentTime) - Math.pow(mean, 2);
         return Math.sqrt(Math.max(0, variance));
+    }
+
+    @Override
+    public void reset() {
+        super.reset();
+        this.lastChangeTime = 0;
+        this.lastValue = 0;
     }
 }
