@@ -6,6 +6,8 @@ import data.Passenger;
 
 import java.util.List;
 
+import static core.AirportCore.WARMUP_TIME;
+
 // Príchod zákazníka
 public class PassengerArrivalEvent extends PassengerEvent {
 
@@ -16,6 +18,7 @@ public class PassengerArrivalEvent extends PassengerEvent {
     @Override
     protected void execute() {
         AirportCore core = this.getEventCore();
+        core.incCurrentWipCount();
 
         this.passenger.setArrivalTime(core.getCurrentTime());
 
@@ -33,9 +36,11 @@ public class PassengerArrivalEvent extends PassengerEvent {
         int selectedLane = this.passenger.getSelectedLane();
         List<Passenger> loadingQueue = core.getLoadingQueue(selectedLane);
         loadingQueue.add(this.passenger);
-        core.getMeanPassengerCountInLoadingQue().add(
-                core.getLoadingQueue(0).size() + core.getLoadingQueue(1).size()
-        );
+        if (!this.passenger.getWarmup()) {
+            core.getMeanPassengerCountInLoadingQue().add(
+                    core.getLoadingQueue(0).size() + core.getLoadingQueue(1).size()
+            );
+        }
 
         int luggageCount = this.passenger.getLuggageCount();
         int infeedCapacity = core.getInfeedCapacity();
@@ -64,8 +69,9 @@ public class PassengerArrivalEvent extends PassengerEvent {
 
         // PLÁNOVANIE PRÍCHODU
         PassengerArrivalEvent arrivalEvent = new PassengerArrivalEvent(core);
+        boolean isWarmup = core.getCurrentTime() < WARMUP_TIME;
         arrivalEvent.setTime(core.getCurrentTime() + core.getArrivalGenerator().randDouble());
-        arrivalEvent.setPassenger(core.getPassengerGenerator().generatePassenger(this.passenger.getId() + 1));
+        arrivalEvent.setPassenger(core.getPassengerGenerator().generatePassenger(this.passenger.getId() + 1, isWarmup));
 
         core.planEvent(arrivalEvent);
     }

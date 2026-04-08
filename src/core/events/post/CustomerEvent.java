@@ -12,10 +12,6 @@ public abstract class CustomerEvent extends Event {
         super(eventCore);
     }
 
-    public Customer getCustomer() {
-        return this.customer;
-    }
-
     public void setCustomer(Customer customer) {
         this.customer = customer;
     }

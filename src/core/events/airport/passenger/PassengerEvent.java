@@ -37,6 +37,8 @@ public abstract class PassengerEvent extends Event {
 
         if (core.getMetalDetectorQueue(selectedLane).isEmpty()) {
             core.setDetectorAvailability(selectedLane, true);
+
+            core.setPassengerInMetalDetector(selectedLane, null);
         } else {
             Passenger passenger = core.getMetalDetectorQueue(selectedLane).removeFirst();
 
@@ -66,14 +68,21 @@ public abstract class PassengerEvent extends Event {
 
             unloadingQueue.add(this.passenger);
 
-            core.getMeanPassengerCountInUnloadingQue().add(
-                    core.getUnloadingQueue(0).size() + core.getUnloadingQueue(1).size()
-            );
+            if (!this.passenger.getWarmup()) {
+                core.getMeanPassengerCountInUnloadingQue().add(
+                        core.getUnloadingQueue(0).size() + core.getUnloadingQueue(1).size()
+                );
+            }
+
 
         } else {
             // VÝSTUP
-            core.getTotalTimeInSystem().add(core.getCurrentTime() - this.passenger.getArrivalTime());
-            core.incTotalCapacity();
+            if (!this.passenger.getWarmup()) {
+                core.getTotalTimeInSystem().add(core.getCurrentTime() - this.passenger.getArrivalTime());
+                core.incTotalCapacity();
+            }
+
+            core.decCurrentWipCount();
         }
     }
 }

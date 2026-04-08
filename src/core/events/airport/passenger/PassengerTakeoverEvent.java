@@ -22,9 +22,6 @@ public class PassengerTakeoverEvent extends PassengerEvent{
         boolean wasFull = core.getOutfeedTrayList(selectedLane).size() == core.getOutfeedCapacity();
 
         for (int i = 0; i < luggageToTake; i++) {
-            if (core.getOutfeedTrayList(selectedLane).getFirst().getPassenger().getId() != this.passenger.getId()) {
-                throw new RuntimeException("PREBRAL CUDZIU");
-            }
             core.getOutfeedTrayList(selectedLane).removeFirst();
             this.passenger.setLuggageTakeoverCount(this.passenger.getLuggageTakeoverCount() + 1);
         }
@@ -47,16 +44,16 @@ public class PassengerTakeoverEvent extends PassengerEvent{
             // VÝSTUP ZO SYSTÉMU
             core.getUnloadingQueue(selectedLane).removeFirst();
 
-            if (this.passenger.getLuggageTakeoverCount() > this.passenger.getLuggageCount()) {
-                throw new RuntimeException("ZOBRAL VIAC AKO MAL");
+            if (!this.passenger.getWarmup()) {
+                core.getMeanPassengerCountInUnloadingQue().add(
+                        core.getUnloadingQueue(0).size() + core.getUnloadingQueue(1).size()
+                );
+
+                core.getTotalTimeInSystem().add(core.getCurrentTime() - this.passenger.getArrivalTime());
+                core.incTotalCapacity();
             }
 
-            core.getMeanPassengerCountInUnloadingQue().add(
-                    core.getUnloadingQueue(0).size() + core.getUnloadingQueue(1).size()
-            );
-
-            core.getTotalTimeInSystem().add(core.getCurrentTime() - this.passenger.getArrivalTime());
-            core.incTotalCapacity();
+            core.decCurrentWipCount();
         }
     }
 

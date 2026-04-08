@@ -1,4 +1,4 @@
-package view.panels.dialog;
+package view.dialog;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -36,12 +36,9 @@ public class TrayCapacityDialog extends JDialog {
         // --- TLAČIDLÁ ---
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 10));
 
-        // Tlačidlo Zrušiť - Text bude červený
         JButton cancelBtn = new JButton("Zrušiť");
         cancelBtn.setForeground(Color.RED);
 
-        // Tlačidlo Spustiť - Necháme mu modrý text alebo predvolený?
-        // Ak chceš rovnaký štýl ako "Spustiť" v ControlPaneli, stačí ho nechať takto:
         JButton confirmBtn = new JButton("Spustiť");
 
         buttonPanel.add(cancelBtn);
@@ -53,7 +50,6 @@ public class TrayCapacityDialog extends JDialog {
         // --- LOGIKA ---
         confirmBtn.addActionListener(e -> {
             try {
-                // Rýchla validácia čísel
                 Integer.parseInt(this.inputTrayCap.getText());
                 Integer.parseInt(this.outputTrayCap.getText());
                 this.confirmed = true;
@@ -88,7 +84,7 @@ public class TrayCapacityDialog extends JDialog {
         try {
             return Integer.parseInt(this.outputTrayCap.getText());
         } catch (NumberFormatException e) {
-            return 5; // fallback
+            return 5;
         }
     }
 }

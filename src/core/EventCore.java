@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.PriorityQueue;
 
+import static core.AirportCore.WARMUP_TIME;
+
 public abstract class EventCore extends MonteCarloCore {
 
     protected PriorityQueue<Event> eventQue;
@@ -13,6 +15,7 @@ public abstract class EventCore extends MonteCarloCore {
     protected boolean isPaused;
     protected boolean isWatching;
     protected boolean isReplicationDone;
+    protected boolean isWarmupFind;
     protected int sleepTime;
     protected final double sleepInterval;
 
@@ -42,6 +45,14 @@ public abstract class EventCore extends MonteCarloCore {
         return this.isPaused;
     }
 
+    public double getMaxTime() {
+        return this.maxTime;
+    }
+
+    public void setMaxTime(double maxTime) {
+        this.maxTime = maxTime;
+    }
+
     public void setIsWatching(boolean isWatching) {
         this.isWatching = isWatching;
     }
@@ -66,6 +77,18 @@ public abstract class EventCore extends MonteCarloCore {
         return this.eventLog;
     }
 
+    public boolean getIsWarmupFind() {
+        return this.isWarmupFind;
+    }
+
+    public void setIsWarmupFind(boolean isWarmupFind) {
+        this.isWarmupFind = isWarmupFind;
+    }
+
+    public boolean getIsReplicationDone() {
+        return this.isReplicationDone;
+    }
+
     protected abstract void beforeSimulation();
     protected abstract void afterSimulation();
     protected abstract void beforeReplication();
@@ -73,7 +96,8 @@ public abstract class EventCore extends MonteCarloCore {
 
     @Override
     protected void doReplication() throws InterruptedException {
-        double lastLogTime = 0;
+        this.isReplicationDone = false;
+
         while (this.isRunning && !eventQue.isEmpty()) {
             while (this.isPaused && this.isRunning) {
                 Thread.sleep(100);
@@ -84,6 +108,7 @@ public abstract class EventCore extends MonteCarloCore {
 
             if (eventTime > this.maxTime) {
                 this.currentTime = this.maxTime;
+                System.out.println("PREDCASNE UKONCENA REPLIKACIA");
                 this.isReplicationDone = true;
                 break;
             }
@@ -92,17 +117,12 @@ public abstract class EventCore extends MonteCarloCore {
 
             event.execute();
 
-            if (this.isWatching) {
-                if (!(event instanceof SleepEvent)) {
-                    this.eventLog = String.format("[%.2f] %s", this.currentTime, event);
-                    System.out.println("ČAS: " + this.currentTime + " - " + event);
+            if (this.isWatching && this.currentTime > WARMUP_TIME) {
+                if (!(event instanceof SleepEvent || event instanceof WarmupEvent)) {
+                    this.eventLog = String.format("[%.2f] %s", this.currentTime - WARMUP_TIME, event);
+                    //System.out.println("ČAS: " + (this.currentTime - WARMUP_TIME) + " - " + event);
                 }
                 this.refreshGUI();
-            }
-
-            if (this.currentTime - lastLogTime >= 1_000_000) {
-                System.out.println("Aktuálny simulačný čas: " + this.currentTime);
-                lastLogTime = this.currentTime;
             }
         }
     }
@@ -127,7 +147,7 @@ public abstract class EventCore extends MonteCarloCore {
 
         if (watching) {
             SleepEvent sleepEvent = new SleepEvent(this);
-            sleepEvent.setTime(this.currentTime);
+            sleepEvent.setTime(Math.max(this.currentTime, WARMUP_TIME));
 
             this.planEvent(sleepEvent);
         }

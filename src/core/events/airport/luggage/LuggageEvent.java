@@ -12,10 +12,6 @@ public abstract class LuggageEvent extends Event {
         super(eventCore);
     }
 
-    public Luggage getLuggage() {
-        return this.luggage;
-    }
-
     public void setLuggage(Luggage luggage) {
         this.luggage = luggage;
     }

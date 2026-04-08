@@ -16,6 +16,8 @@ public class LuggageCheckStartEvent extends LuggageEvent {
         AirportCore core = this.getEventCore();
         int selectedLane = this.luggage.getPassenger().getSelectedLane();
 
+        core.setLuggageInTrayDetector(this.luggage.getPassenger().getSelectedLane(), this.luggage);
+
         LuggageCheckEndEvent luggageCheckEndEvent = new LuggageCheckEndEvent(core);
         luggageCheckEndEvent.setLuggage(this.luggage);
         luggageCheckEndEvent.setTime(core.getCurrentTime() + core.getTrayGenerator(selectedLane).randDouble());

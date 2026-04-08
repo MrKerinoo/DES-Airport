@@ -27,6 +27,8 @@ public class LuggageCheckEndEvent extends LuggageEvent {
             if (core.getInfeedTrayList(selectedLane).isEmpty()) {
                 //AK NIEKTO ČAKÁ V RADE
                 core.setTrayAvailability(selectedLane, true);
+
+                core.setLuggageInTrayDetector(selectedLane,null);
             } else {
                 Luggage luggage = core.getInfeedTrayList(selectedLane).removeFirst();
 

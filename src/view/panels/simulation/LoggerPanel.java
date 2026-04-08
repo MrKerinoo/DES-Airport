@@ -1,4 +1,4 @@
-package view.panels;
+package view.panels.simulation;
 
 import core.AirportCore;
 import core.CoreObserver;
@@ -14,13 +14,12 @@ public class LoggerPanel extends JPanel implements CoreObserver {
 
     public LoggerPanel(EventCore eventCore) {
         this.setLayout(new BorderLayout());
-        this.setPreferredSize(new Dimension(400, 350));
+        this.setPreferredSize(new Dimension(300, 200));
         this.setBorder(BorderFactory.createTitledBorder("Log udalostí (Posledných " + MAX_LINES + ")"));
 
         this.listModel = new DefaultListModel<>();
         this.logList = new JList<>(listModel);
 
-        // Vzhľad "Matrix" alebo terminál
         this.logList.setFont(new Font("Monospaced", Font.PLAIN, 12));
 
         this.add(new JScrollPane(logList), BorderLayout.CENTER);
@@ -32,18 +31,24 @@ public class LoggerPanel extends JPanel implements CoreObserver {
         AirportCore core = (AirportCore) eventCore;
         String message = core.getEventLog();
 
-        // Kontrola prebieha v simulačnom vlákne, hneď synchronizovane
         if (message == null || message.isEmpty() || message.equals(this.lastMessage)) {
             return;
         }
 
-        this.lastMessage = message; // ← uložíme PRED invokeLater
+        this.lastMessage = message;
 
         SwingUtilities.invokeLater(() -> {
             listModel.add(0, message);
             if (listModel.size() > MAX_LINES) {
                 listModel.removeElementAt(listModel.size() - 1);
             }
+        });
+    }
+
+    public void clearLog() {
+        this.lastMessage = "";
+        SwingUtilities.invokeLater(() -> {
+            this.listModel.clear();
         });
     }
 }

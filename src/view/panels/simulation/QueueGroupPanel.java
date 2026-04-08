@@ -1,15 +1,17 @@
-package view.panels;
+package view.panels.simulation;
 
 import core.AirportCore;
 import core.CoreObserver;
 import core.EventCore;
-import view.panels.tables.TablePanel;
 
 import java.awt.*;
 import java.util.Collection;
 import java.util.function.Function;
 import javax.swing.*;
 
+/**
+ * Kód vytvorený s pomocou AI, zdokumentované v kapitole 1.4
+ */
 public class QueueGroupPanel<T> extends JPanel implements CoreObserver {
     private final JLabel countLabel;
     private final JLabel statusBadge; // Štvorec pre X/Y
@@ -19,18 +21,16 @@ public class QueueGroupPanel<T> extends JPanel implements CoreObserver {
 
     public QueueGroupPanel(String title, String[] columnNames,
                            Function<EventCore, Collection<T>> dataSupplier,
-                           Function<AirportCore, Integer> capacitySupplier, // Môže byť null
+                           Function<AirportCore, Integer> capacitySupplier,
                            Function<T, Object[]> rowMapper) {
         this.setLayout(new BorderLayout());
         this.dataSupplier = dataSupplier;
         this.capacitySupplier = capacitySupplier;
 
-        // --- HLAVIČKA ---
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         headerPanel.setBackground(new Color(242, 242, 242));
 
-        // Text vľavo (Titulok a doplňujúci text)
         JPanel textPanel = new JPanel();
         textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
         textPanel.setOpaque(false);
@@ -46,7 +46,6 @@ public class QueueGroupPanel<T> extends JPanel implements CoreObserver {
         textPanel.add(Box.createVerticalStrut(2));
         textPanel.add(this.countLabel);
 
-        // Badge vpravo (X/Y alebo len prázdny priestor)
         this.statusBadge = new JLabel("", SwingConstants.CENTER);
         this.statusBadge.setOpaque(true);
         this.statusBadge.setFont(new Font("Monospaced", Font.BOLD, 15));
@@ -72,31 +71,30 @@ public class QueueGroupPanel<T> extends JPanel implements CoreObserver {
 
     @Override
     public void refresh(EventCore eventCore) {
-        this.tablePanel.refresh(eventCore);
+        if (eventCore.getIsWatching()) {
+            this.tablePanel.refresh(eventCore);
 
-        AirportCore core = (AirportCore) eventCore;
-        Collection<T> data = this.dataSupplier.apply(eventCore);
-        int count = (data != null) ? data.size() : 0;
+            AirportCore core = (AirportCore) eventCore;
+            Collection<T> data = this.dataSupplier.apply(eventCore);
+            int count = (data != null) ? data.size() : 0;
 
-        SwingUtilities.invokeLater(() -> {
-            // Vždy aktualizujeme text vľavo
-            this.countLabel.setText("V rade: " + count);
+            SwingUtilities.invokeLater(() -> {
+                this.countLabel.setText("V rade: " + count);
 
-            // Ak máme nastavenú kapacitu, aktualizujeme "štvorec" (Badge)
-            if (capacitySupplier != null) {
-                int capacity = capacitySupplier.apply(core);
-                this.statusBadge.setText(count + "/" + capacity);
+                if (capacitySupplier != null) {
+                    int capacity = capacitySupplier.apply(core);
+                    this.statusBadge.setText(count + "/" + capacity);
 
-                // Zmena farby podľa zaplnenia
-                double percent = (capacity > 0) ? (double) count / capacity : 0;
-                if (percent >= 1.0) {
-                    this.statusBadge.setBackground(new Color(255, 150, 150)); // Červená
-                } else if (percent >= 0.7) {
-                    this.statusBadge.setBackground(new Color(255, 255, 180)); // Žltá
-                } else {
-                    this.statusBadge.setBackground(new Color(200, 255, 200)); // Zelená
+                    double percent = (capacity > 0) ? (double) count / capacity : 0;
+                    if (percent >= 1.0) {
+                        this.statusBadge.setBackground(new Color(255, 150, 150)); // Červená
+                    } else if (percent >= 0.7) {
+                        this.statusBadge.setBackground(new Color(255, 255, 180)); // Žltá
+                    } else {
+                        this.statusBadge.setBackground(new Color(200, 255, 200)); // Zelená
+                    }
                 }
-            }
-        });
+            });
+        }
     }
 }

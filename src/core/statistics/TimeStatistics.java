@@ -1,5 +1,6 @@
 package core.statistics;
 
+import core.AirportCore;
 import core.EventCore;
 
 public class TimeStatistics extends Statistics {
@@ -13,43 +14,50 @@ public class TimeStatistics extends Statistics {
 
     @Override
     public void add(double value) {
-        double duration = this.eventCore.getCurrentTime() - this.lastChangeTime;
+        double currentTime = this.eventCore.getCurrentTime();
+        double duration = currentTime - this.lastChangeTime;
 
-        if (duration > 0) {
-            super.registerValue(this.lastValue, duration);
+        if (duration > 0 && currentTime > AirportCore.WARMUP_TIME) {
+            double effectiveDuration = currentTime - Math.max(this.lastChangeTime, AirportCore.WARMUP_TIME);
+            if (effectiveDuration > 0) {
+                super.registerValue(this.lastValue, effectiveDuration);
+            }
         }
 
         this.lastValue = value;
-        this.lastChangeTime = this.eventCore.getCurrentTime();
+        this.lastChangeTime = currentTime;
     }
 
     @Override
     public double getMean() {
         double currentTime = eventCore.getCurrentTime();
+        double measuredDuration = currentTime - AirportCore.WARMUP_TIME;
 
-        if (currentTime == 0) return 0;
+        if (measuredDuration <= 0) return 0;
 
-        double totalSum = this.sumValues + (this.lastValue * (currentTime - this.lastChangeTime));
-        return totalSum / currentTime;
+        double lastSegmentDuration = currentTime - Math.max(this.lastChangeTime, AirportCore.WARMUP_TIME);
+        double totalSum = this.sumValues + (this.lastValue * Math.max(0, lastSegmentDuration));
+        return totalSum / measuredDuration;
     }
 
     @Override
     public double getStandardDeviation() {
         double currentTime = this.eventCore.getCurrentTime();
-        if (currentTime == 0) return 0;
+        double measuredDuration = currentTime - AirportCore.WARMUP_TIME;
 
-        double duration = currentTime - this.lastChangeTime;
-        double totalSumPow = this.sumPowValues + (Math.pow(this.lastValue, 2) * duration);
+        if (measuredDuration <= 0) return 0;
+
+        double lastSegmentDuration = currentTime - Math.max(this.lastChangeTime, AirportCore.WARMUP_TIME);
+        double totalSumPow = this.sumPowValues + (Math.pow(this.lastValue, 2) * Math.max(0, lastSegmentDuration));
         double mean = getMean();
 
-        double variance = (totalSumPow / currentTime) - Math.pow(mean, 2);
+        double variance = (totalSumPow / measuredDuration) - Math.pow(mean, 2);
         return Math.sqrt(Math.max(0, variance));
     }
 
     @Override
     public void reset() {
         super.reset();
-        this.lastChangeTime = 0;
-        this.lastValue = 0;
+        this.lastChangeTime = this.eventCore.getCurrentTime();
     }
 }

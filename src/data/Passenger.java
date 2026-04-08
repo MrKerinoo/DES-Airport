@@ -11,13 +11,15 @@ public class Passenger {
     private int luggageTakeoverCount;
     private double arrivalTime;
     protected int selectedLane;
+    protected boolean warmup;
 
-    public Passenger (int id, boolean inspection) {
+    public Passenger (int id, boolean inspection, boolean warmup) {
         this.id = id;
         this.inspection = inspection;
         this.luggageList = new ArrayList<>();
         this.luggageHandoverCount = 0;
         this.luggageTakeoverCount = 0;
+        this.warmup = warmup;
     }
 
     public int getId() {
@@ -68,13 +70,21 @@ public class Passenger {
 
     public int getLuggageTakeoverCount() { return this.luggageTakeoverCount;}
 
+    public boolean getWarmup() {
+        return this.warmup;
+    }
+
+    public void setWarmup(boolean warmup) {
+        this.warmup = warmup;
+    }
+
     @Override
     public String toString() {
         StringBuilder luggageIds = new StringBuilder("[");
 
         for (int i = 0; i < this.luggageList.size(); i++) {
             luggageIds.append(this.luggageList.get(i).getId());
-            // Ak to nie je posledný prvok, pridáme čiarku a medzeru
+
             if (i < this.luggageList.size() - 1) {
                 luggageIds.append(", ");
             }

@@ -72,9 +72,11 @@ public class PassengerHandoverEvent extends PassengerEvent{
 
         core.getLoadingQueue(selectedLane).removeFirst();
 
-        core.getMeanPassengerCountInLoadingQue().add(
-                core.getLoadingQueue(0).size() + core.getLoadingQueue(1).size()
-        );
+        if (!this.passenger.getWarmup()) {
+            core.getMeanPassengerCountInLoadingQue().add(
+                    core.getLoadingQueue(0).size() + core.getLoadingQueue(1).size()
+            );
+        }
 
         List<Passenger> loadingQueue = core.getLoadingQueue(selectedLane);
 

@@ -14,6 +14,8 @@ public class PassengerDetectorCheckStartEvent extends PassengerEvent {
     protected void execute() {
         AirportCore core = this.getEventCore();
 
+        core.setPassengerInMetalDetector(this.passenger.getSelectedLane(), this.passenger);
+
         PassengerDetectorCheckEndEvent passengerCheckEndEvent = new PassengerDetectorCheckEndEvent(core);
         passengerCheckEndEvent.setPassenger(this.passenger);
         passengerCheckEndEvent.setTime(core.getCurrentTime() + core.getMetalDetectorGenerator(this.passenger.getSelectedLane()).randDouble());

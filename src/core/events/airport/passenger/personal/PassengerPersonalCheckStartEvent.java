@@ -14,6 +14,8 @@ public class PassengerPersonalCheckStartEvent extends PassengerEvent {
     protected void execute() {
         AirportCore core = this.getEventCore();
 
+        core.setPassengerInPersonalInspection(this.passenger.getSelectedLane(), this.passenger);
+
         PassengerPersonalCheckEndEvent passengerPersonalCheckEndEvent = new PassengerPersonalCheckEndEvent(core);
         passengerPersonalCheckEndEvent.setPassenger(this.passenger);
         passengerPersonalCheckEndEvent.setTime(core.getCurrentTime() + core.getPersonalInspectionGenerator(this.passenger.getSelectedLane()).randDouble());

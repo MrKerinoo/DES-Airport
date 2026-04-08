@@ -19,6 +19,14 @@ public abstract class MonteCarloCore {
         return this.isRunning;
     }
 
+    public int getCurrentReplication() {
+        return this.currentReplication;
+    }
+
+    public int getTotalReplications() {
+        return this.totalReplications;
+    }
+
     public void runSimulation(int replicationsCount) throws InterruptedException {
         this.currentReplication = 1;
         this.totalReplications = replicationsCount;

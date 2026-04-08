@@ -13,6 +13,10 @@ public class PassengerGenerator {
     private final EmpiricalGenerator inspectionEmpirical;
     private int nextLuggageId = 0;
 
+    public void setNextLuggageId(int id) {
+        this.nextLuggageId = id;
+    }
+
     public PassengerGenerator(Random rand) {
         List<Interval> luggageIntervals = new ArrayList<>();
         luggageIntervals.add(new Interval(0, 1, 0.15)); // 0
@@ -29,12 +33,12 @@ public class PassengerGenerator {
         this.inspectionEmpirical = new EmpiricalGenerator(rand, new ArrayList<>(), inspectionIntervals);
     }
 
-    public Passenger generatePassenger(int passengerId) {
+    public Passenger generatePassenger(int passengerId, boolean warmup) {
         int luggageCount = this.luggageCountEmpirical.randInt();
 
         boolean inspection = this.inspectionEmpirical.randInt() == 1;
 
-        Passenger passenger = new Passenger(passengerId, inspection);
+        Passenger passenger = new Passenger(passengerId, inspection, warmup);
 
         List<Luggage> luggageList = new ArrayList<>();
         for (int i = 0; i < luggageCount; i++) {
